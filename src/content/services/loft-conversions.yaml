@@ -1,0 +1,31 @@
+order: 1
+name: Loft conversions
+short: Lofts
+level: '+6.00'
+place: Under the roof
+line: A bedroom and a shower room where the water tank and the suitcases live.
+title: Loft conversions in London
+description: How a loft conversion works on a London terrace, how much headroom you need to measure for, where the stair goes, and what fire safety rules mean for the floors below.
+intro: A loft conversion is decided by two measurements, the height under the ridge and the place the stair lands. Measure from the top of the ceiling joists to the underside of the ridge before you call anyone. The new floor and the insulation will both take some of that away.
+drawing: loft
+scope:
+  - [New floor, Deeper joists between the party walls. The existing ones hold up a ceiling and were never meant for a bedroom.]
+  - [Structure, Steel at the ridge and floor, so the old rafters and struts can be cut back.]
+  - [Dormer or rooflights, A rear dormer for headroom. Rooflights in the front slope.]
+  - [Stair, A permanent stair, normally directly above the one you have.]
+  - [Fire safety, Fire doors along the escape route, linked smoke alarms, upgraded ceilings where needed.]
+excluded: Bathroom fittings, fitted wardrobes and redecorating the landing below are easy to forget. The landing always needs it.
+permissions:
+  - On a terraced house, permitted development allows up to 40 m³ of extra roof volume, counting anything added before. Semi-detached and detached houses get 50 m³.
+  - A dormer on the front slope facing the road needs planning permission. So does anything higher than the existing ridge.
+  - In a conservation area, a dormer needs planning permission wherever it goes.
+  - Steels usually sit in the party walls, so both neighbours get notice. Building regulations approval always applies.
+stretches: Scaffold licences, rain while the roof is open, and stairs that were designed after the bathroom.
+living: Usually possible, and easier than an extension. Most of the work comes up the scaffold until the new stair is cut through. After that it comes through the house.
+questions:
+  - q: Do I have to change doors on the floors below?
+    a: Very likely. Once there is a bedroom on the second floor, the stair becomes the way out in a fire. Doors onto it normally have to be fire doors, and it has to lead to an outside door.
+  - q: Is a ladder enough?
+    a: Not for a bedroom. Building regulations expect a permanent stair. Space-saver stairs are allowed only where a full one cannot fit.
+  - q: What happens to the water tank?
+    a: It goes, and so does the old hot water system it feeds, in most cases. Allow for a new boiler or a pressurised cylinder, and have the mains flow tested first.

@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Build from '../components/Build.astro';
+import Levels from '../components/Levels.astro';
+import Confirm from '../components/Confirm.astro';
+import Phone from '../components/Phone.astro';
+import { company as c } from '../data/company';
+import { priceMovers } from '../data/guide';
+const projects = (await getCollection('projects')).sort((a, b) => +b.data.finished - +a.data.finished);
+const reviews = await getCollection('reviews');
+const schema = {
+  '@context': 'https://schema.org', '@type': 'GeneralContractor', name: c.tradingName, url: Astro.site!.href,
+  ...(c.phone && { telephone: c.phone }), ...(c.email && { email: c.email }), ...(c.registeredName && { legalName: c.registeredName }),
+  ...(c.area && { areaServed: c.area }), ...(c.vatNumber && c.vatNumber !== 'none' && { vatID: c.vatNumber }),
+};
+---
+<Base title={`${c.tradingName}: extensions, lofts and structural work in London`} description="Extensions, loft conversions, knock-throughs and refurbishment on London houses. See how a rear extension is built, week by week, and what you have to decide at each stage." schema={schema}>
+  <Build>
+    <h1>Extensions, lofts and structural work on London houses</h1>
+    <p class="hero__line">Scroll to take the back off a Victorian terrace and put a kitchen on it. Seven stages, and what you have to decide at each one.</p>
+    <p class="hero__act"><a class="btn" href="/contact/">Arrange a site visit</a><Phone class="hero__phone" /></p>
+    <p class="hero__where">Working in <Confirm value={c.area} need="boroughs covered" />. <a href="#services">Straight to the services</a></p>
+  </Build>
+
+  <section class="wrap band" id="services">
+    <div class="head head--split">
+      <h2>From the roof down</h2>
+      <p>Four kinds of work, listed by where they happen in the house. {!c.servicesConfirmed && <Confirm need="these are the right four services" />}</p>
+    </div>
+    <Levels reuse />
+  </section>
+
+  {projects[0] && (
+    <section class="lead-project">
+      <a href={`/projects/${projects[0].id}/`}>
+        <Picture src={projects[0].data.cover.src} alt={projects[0].data.cover.alt} formats={['avif', 'webp']} widths={[480, 960, 1440, 2000]} sizes="100vw" />
+        <p><strong>{projects[0].data.title}</strong> {projects[0].data.property}. {projects[0].data.work}.</p>
+      </a>
+    </section>
+  )}
+
+  <section class="wrap band price">
+    <h2>What moves the price</h2>
+    <p class="price__intro">Two builders can look at the same house and be tens of thousands apart, and both be honest. These six things are usually why.</p>
+    <table class="ledger">
+      <thead><tr><th scope="col">Item</th><th scope="col">Why it moves</th><th scope="col">When you find out</th></tr></thead>
+      <tbody>
+        {priceMovers.map((r) => <tr><th scope="row">{r.item}</th><td data-l="Why it moves">{r.why}</td><td data-l="When you find out">{r.when}</td></tr>)}
+      </tbody>
+    </table>
+    <div class="price__notes">
+      <div>
+        <h3>Fixed, or a guess</h3>
+        <p>A provisional sum is a guess with a pound sign in front of it. It holds a place in the quote for something nobody has chosen or uncovered yet. Ask which lines are fixed and which are provisional, then add up the provisional ones. That total is how far the price can move.</p>
+      </div>
+      <div>
+        <h3>VAT</h3>
+        <p>Building work on an existing home normally carries 20% VAT. On a £90,000 job that is another £18,000, so check whether it is included before you compare two quotes.</p>
+        <p><Confirm value={c.pricesIncludeVat} need="whether OB Solutions quotes include VAT" /></p>
+      </div>
+    </div>
+  </section>
+
+  {reviews.length > 0 && (
+    <section class="wrap band reviews">
+      <h2>What clients wrote</h2>
+      <ul>{reviews.map(({ data: r }) => <li><blockquote><p>{r.quote}</p></blockquote><p>{r.name}, {r.job}. <a href={r.url}>Read it on {r.source}</a></p></li>)}</ul>
+    </section>
+  )}
+
+  <section class="wrap band ring">
+    <h2>Start with the part you want to change</h2>
+    <ul class="ring__parts">
+      <li><a href="/contact/?work=loft-conversions">The loft</a></li>
+      <li><a href="/contact/?work=knock-throughs">A wall</a></li>
+      <li><a href="/contact/?work=extensions">Out the back</a></li>
+      <li><a href="/contact/?work=refurbishment">All of it</a></li>
+    </ul>
+    <div class="ring__say">
+      <p class="ring__phone"><Phone /></p>
+      <p>Have the postcode ready, roughly how old the house is, and any drawings. If there are no drawings yet, say so. That is normal.</p>
+      <p><a href="/contact/">Something else, or you are the architect</a></p>
+    </div>
+  </section>
+</Base>

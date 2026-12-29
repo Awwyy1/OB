@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import { company } from '../data/company';
+import Phone from './Phone.astro';
+const hasProjects = (await getCollection('projects')).length > 0;
+const links = [
+  ['/services/', 'Services'],
+  ...(hasProjects ? [['/projects/', 'Projects']] : []),
+  ['/how-a-job-runs/', 'How a job runs'],
+  ['/about/', 'About'],
+  ['/contact/', 'Contact'],
+];
+const here = Astro.url.pathname;
+---
+<header class="top">
+  <a class="brand" href="/" aria-label={`${company.tradingName}, home`}>{company.tradingName}</a>
+  <nav class="top__nav" aria-label="Main">
+    {links.map(([href, text]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{text}</a>)}
+  </nav>
+  <Phone class="top__phone" />
+  <details class="menu">
+    <summary>Menu</summary>
+    <nav aria-label="Main, mobile">
+      {links.map(([href, text]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{text}</a>)}
+    </nav>
+  </details>
+</header>
+<script>
+  // Close the mobile menu with Escape, or when focus or a tap goes elsewhere.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); }
+  });
+  for (const t of ['pointerdown', 'focusin']) addEventListener(t, (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
+</script>

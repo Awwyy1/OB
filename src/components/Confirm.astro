@@ -1,0 +1,6 @@
+---
+/** Shows a fact, or a visible marker while it is unknown. */
+interface Props { value?: string | null | boolean; need: string }
+const { value, need } = Astro.props;
+---
+{value ? value : <mark class="confirm">[TO CONFIRM: {need}]</mark>}

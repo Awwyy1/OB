@@ -1,0 +1,7 @@
+---
+import { company, tel } from '../data/company';
+interface Props { class?: string }
+---
+{company.phone
+  ? <a class:list={['phone', Astro.props.class]} href={tel(company.phone)}>{company.phone}</a>
+  : <span class:list={['phone', Astro.props.class]}><mark class="confirm">[TO CONFIRM: phone]</mark></span>}

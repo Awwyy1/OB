@@ -1,0 +1,28 @@
+---
+import { company } from '../data/company';
+import Confirm from './Confirm.astro';
+import Phone from './Phone.astro';
+import { byId, streetFront } from '../lib/house';
+const c = company;
+const street = byId.get('car')!.svg + byId.get('street')!.svg + streetFront;
+---
+<footer class="below">
+  <svg class="house below__edge" viewBox="-560 -110 1700 200" preserveAspectRatio="xMinYMax slice" aria-hidden="true" set:html={street} />
+  <div class="below__in">
+    <div class="below__contact">
+      <Phone class="below__phone" />
+      <p>{c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : <Confirm need="email" />}</p>
+      {c.whatsapp && <p><a href={`https://wa.me/${c.whatsapp.replace(/^0/, '44').replace(/\D/g, '')}`}>WhatsApp {c.whatsapp}</a></p>}
+      {c.phoneHours && <p>{c.phoneHours}</p>}
+    </div>
+    <dl class="below__legal">
+      <div><dt>Registered name</dt><dd><Confirm value={c.registeredName} need="registered company name" /></dd></div>
+      <div><dt>Company number</dt><dd><Confirm value={c.companyNumber} need="company number" />{c.placeOfRegistration ? `, registered in ${c.placeOfRegistration}` : <> <Confirm need="place of registration" /></>}</dd></div>
+      <div><dt>Registered office</dt><dd><Confirm value={c.registeredOffice} need="registered office" /></dd></div>
+      {c.vatNumber !== 'none' && <div><dt>VAT number</dt><dd><Confirm value={c.vatNumber} need="VAT number" /></dd></div>}
+    </dl>
+    <nav class="below__nav" aria-label="Footer">
+      <a href="/services/">Services</a><a href="/how-a-job-runs/">How a job runs</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a>
+    </nav>
+  </div>
+</footer>

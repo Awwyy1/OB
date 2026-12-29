@@ -1,0 +1,27 @@
+{
+  "name": "ob-solutions",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/enquiry.test.ts",
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro build && wrangler dev",
+    "launch-check": "node scripts/launch-check.ts",
+    "deploy": "npm run launch-check && SITE_LIVE=1 astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "lighthouse": "^13.9.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  },
+  "type": "module",
+  "private": true
+}

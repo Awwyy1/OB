@@ -1,0 +1,30 @@
+order: 2
+name: Knock-throughs and steel
+short: Knock-throughs
+level: '+2.30'
+place: Between the rooms
+line: Two rooms made into one, with a beam doing the job the wall used to do.
+title: Knock-throughs and structural steel in London
+description: What happens when a load-bearing wall comes out of a London house, who calculates the beam, how the house is held up meanwhile, and which paperwork you need to keep.
+intro: Taking out a wall is quick. Holding up the house while you do it is the job. Before anyone prices it, a structural engineer works out what the wall carries and what beam will replace it. A wall can carry a floor, a roof, or the chimney breast upstairs without giving any sign of it.
+drawing: steel
+scope:
+  - [Engineer's calculations, Sizes for the beam, the padstones and anything the load lands on.]
+  - [Temporary support, Needles and props carry the wall above while the wall below is removed.]
+  - [Beam, Set on padstones and packed tight to the masonry over it.]
+  - [Fire protection, Plasterboard or coating around the steel, as building control requires.]
+  - [Making good, Plaster, floor and ceiling patched where the wall used to be. Two old rooms are rarely level with each other.]
+excluded: Moving radiators, sockets and light switches off the old wall. New flooring across both rooms. Decoration.
+permissions:
+  - Removing a load-bearing wall needs building regulations approval. It rarely needs planning permission in an unlisted house.
+  - A beam that bears on the wall you share with next door needs a party wall notice.
+  - In a flat, get the freeholder's consent in writing first. In a listed building, get listed building consent, even for an internal wall.
+stretches: A beam too long to get through the front door in one piece. It can be spliced, if the engineer knows in time.
+living: Possible in most houses. Two rooms are out of use and the dust is fine enough to find its way upstairs.
+questions:
+  - q: How do I know if a wall is load-bearing?
+    a: Knocking on it will not tell you. Look at which way the floorboards run upstairs, and what stands on the wall above. Then have an engineer confirm it, because the first two can mislead.
+  - q: Can the beam be hidden in the ceiling?
+    a: Often. The floor joists are cut and hung from the sides of the beam. It takes longer and costs more than a beam below the ceiling, so ask for both prices.
+  - q: The wall is already gone and there is no certificate. What now?
+    a: You can apply to the council to regularise the work. Expect to open up the ceiling so that the beam can be inspected. It is better done before you sell than during the sale.

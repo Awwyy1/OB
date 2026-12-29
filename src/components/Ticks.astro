@@ -1,0 +1,7 @@
+---
+interface Props { what: string }
+const { what } = Astro.props;
+---
+<div class="ticks" role="group" aria-label={`Checked that ${what}`}>
+  {['OB Solutions', 'Quote 2', 'Quote 3'].map((n) => <label><input type="checkbox" />{n}</label>)}
+</div>

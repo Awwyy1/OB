@@ -1,0 +1,35 @@
+---
+/** Services listed by where they happen in the house, roof first. */
+import { getCollection } from 'astro:content';
+import { houseDefs } from '../lib/house.css';
+import { byId } from '../lib/house';
+interface Props { reuse?: boolean }
+const { reuse = false } = Astro.props;
+const list = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const ids = ['beyond', 'garden', 'ground', 'stacks', 'rooms', 'loft-old', 'rear-hold', 'lean-inside', 'lean-roof', 'lean-wall-3', 'lean-wall-2', 'lean-wall-1', 'lean-floor', 'shell', 'roof', 'street'];
+const zones: Record<string, string> = {
+  'loft-conversions': 'M280 -588L725 -915L1170 -588Z',
+  'knock-throughs': 'M333 -290H1117V0H333Z',
+  refurbishment: 'M300 -600H1150V0H300Z',
+  extensions: 'M1150 -310H1450V16H1150Z',
+};
+---
+<div class="levels">
+  <ul class="levels__list">
+    {list.map((s) => (
+      <li data-zone={s.id}>
+        <a href={`/services/${s.id}/`}>
+          <span class="levels__at">{s.data.level}</span>
+          <span class="levels__name">{s.data.name}</span>
+          <span class="levels__line">{s.data.line}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <svg class="house levels__house" viewBox="60 -1070 1480 1230" aria-hidden="true">
+    {!reuse && <Fragment set:html={houseDefs} />}
+    <Fragment set:html={ids.map((i) => byId.get(i)!.svg).join('')} />
+    <path class="levels__veil" d="M60 -1070H1540V160H60Z" />
+    {list.map((s) => <path class="levels__zone" data-for={s.id} d={zones[s.id]} />)}
+  </svg>
+</div>

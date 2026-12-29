@@ -1,0 +1,23 @@
+---
+/** A still from the house drawing, used on service pages. */
+import { byId, type Label } from '../lib/house';
+import { houseDefs } from '../lib/house.css';
+interface Props { ids: string[]; view: number[]; title: string; labels?: Omit<Label, 'id' | 't'>[]; class?: string; size?: number }
+const { ids, view, title, labels = [], size = 820 } = Astro.props;
+const [x, y, w, h] = view;
+const k = size / w;
+---
+<figure class:list={['still', Astro.props.class]}>
+  <svg class="house" viewBox={`${x} ${y} ${w} ${h}`} width={w} height={h} role="img" aria-label={title} preserveAspectRatio="xMidYMid slice">
+    <Fragment set:html={houseDefs + ids.map((i) => byId.get(i)!.svg).join('')} />
+    {labels.map((l) => (
+      <g class="tag" data-at={`${l.x},${l.y},${l.dx},${l.dy}`} transform={`translate(${l.x} ${l.y}) scale(${(1 / k).toFixed(3)})`}>
+        <path class="lead" d={`M0 0L${l.dx} ${l.dy}`} /><circle class="leaddot" r="2.6" />
+        <text x={l.dx + (l.dx < 0 ? -5 : 5)} y={l.dy + 4} text-anchor={l.dx < 0 ? 'end' : 'start'}>{l.text}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>Illustration, not a completed project.{labels.length > 0 && <span class="still__key"> It points out: {labels.map((l) => l.text).join('; ')}.</span>}</figcaption>
+</figure>
+
+<script>import '../lib/fit-labels';</script>

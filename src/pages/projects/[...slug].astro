@@ -1,0 +1,79 @@
+---
+/** Index and project pages. With no projects in src/content/projects, none of these pages are built. */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => +b.data.finished - +a.data.finished);
+  if (!all.length) return [];
+  return [
+    { params: { slug: undefined }, props: { all, p: undefined } },
+    ...all.map((p) => ({ params: { slug: p.id }, props: { all, p } })),
+  ];
+}
+interface Props { all: CollectionEntry<'projects'>[]; p?: CollectionEntry<'projects'> }
+const { all, p } = Astro.props;
+const names: Record<string, string> = { extensions: 'Extensions', 'loft-conversions': 'Lofts', 'knock-throughs': 'Knock-throughs', refurbishment: 'Refurbishment' };
+const kinds = [...new Set(all.map((x) => x.data.service))];
+const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const f = ['avif', 'webp'] as ('avif' | 'webp')[];
+---
+{!p ? (
+  <Base title="Projects" description="Finished building jobs by OB Solutions in London, with what was asked for, what got in the way and what was done about it." og="home">
+    <div class="wrap page">
+      <h1>Finished jobs</h1>
+      {kinds.length > 1 && <div class="filter" role="group" aria-label="Show jobs by type"><button aria-pressed="true" data-k="">All</button>{kinds.map((k) => <button aria-pressed="false" data-k={k}>{names[k]}</button>)}</div>}
+      <ul class="jobs">
+        {all.map(({ id, data: d }, i) => (
+          <li data-k={d.service}><a href={`/projects/${id}/`}>
+            <Picture src={d.cover.src} alt={d.cover.alt} formats={f} widths={[480, 960, 1440]} sizes="(min-width: 960px) 60vw, 100vw" loading={i ? 'lazy' : 'eager'} pictureAttributes={{ style: `view-transition-name:job-${id}` }} />
+            <h2>{d.title}</h2><p>{d.property}. {d.work}.{d.duration && ` ${d.duration}.`}</p>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </Base>
+) : (
+  <Base title={p.data.title} description={`${p.data.work}. ${p.data.property}, ${p.data.area}. ${p.data.brief}`.slice(0, 155)} og="home">
+    <article class="job">
+      <Picture src={p.data.cover.src} alt={p.data.cover.alt} formats={f} widths={[480, 960, 1440, 2000]} sizes="100vw" loading="eager" fetchpriority="high" pictureAttributes={{ class: 'job__cover', style: `view-transition-name:job-${p.id}` }} />
+      <div class="wrap job__cols">
+        <div class="job__facts">
+          <h1>{p.data.title}</h1>
+          <dl>
+            <div><dt>House</dt><dd>{p.data.property}, {p.data.area}</dd></div><div><dt>Work</dt><dd>{p.data.work}</dd></div>
+            {p.data.duration && <div><dt>On site</dt><dd>{p.data.duration}</dd></div>}{p.data.cost && <div><dt>Cost</dt><dd>{p.data.cost}</dd></div>}
+            <div><dt>Finished</dt><dd>{date(p.data.finished)}</dd></div>
+          </dl>
+        </div>
+        <div class="job__story">
+          <h2>The brief</h2><p>{p.data.brief}</p><h2>What made it awkward</h2><p>{p.data.constraints}</p>
+          <h2>What we did</h2><p>{p.data.did}</p><h2>How it ended up</h2><p>{p.data.result}</p>
+          {p.data.beforeAfter && (
+            <div class="ba" style="--at:50%">
+              <Picture src={p.data.beforeAfter.after} alt={p.data.beforeAfter.afterAlt} formats={f} widths={[480, 960, 1440]} sizes="(min-width: 960px) 60vw, 100vw" />
+              <Picture src={p.data.beforeAfter.before} alt={p.data.beforeAfter.beforeAlt} formats={f} widths={[480, 960, 1440]} sizes="(min-width: 960px) 60vw, 100vw" pictureAttributes={{ class: 'ba__before' }} />
+              <input type="range" min="0" max="100" value="50" aria-label="Show more of the before or the after photo" />
+              <span class="ba__l">Before</span><span class="ba__r">After</span>
+            </div>
+          )}
+          {p.data.photos.map((x) => <figure><Picture src={x.src} alt={x.alt} formats={f} widths={[480, 960, 1440]} sizes="(min-width: 960px) 60vw, 100vw" /><figcaption>{x.caption}</figcaption></figure>)}
+        </div>
+      </div>
+    </article>
+  </Base>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('.ba').forEach((b) => {
+    const r = b.querySelector('input')!;
+    r.addEventListener('input', () => b.style.setProperty('--at', r.value + '%'));
+  });
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter button');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const go = () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.jobs li').forEach((li) => { li.hidden = !!b.dataset.k && li.dataset.k !== b.dataset.k; });
+    };
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
+  }));
+</script>

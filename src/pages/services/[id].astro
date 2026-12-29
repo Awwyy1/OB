@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import Confirm from '../../components/Confirm.astro';
+import Phone from '../../components/Phone.astro';
+import { layersAt } from '../../lib/house';
+import { company as c } from '../../data/company';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((s, i) => ({ params: { id: s.id }, props: { s: s.data, next: all[(i + 1) % all.length] } }));
+}
+const { s, next } = Astro.props;
+const { id } = Astro.params;
+const related = (await getCollection('projects')).filter((p) => p.data.service === id)[0];
+const old = layersAt(-1).map((l) => l.id).filter((i) => !['car', 'cat-wall', 'street'].includes(i));
+const art = {
+  extension: {
+    ids: layersAt(6).map((l) => l.id), view: [860, -430, 780, 610], title: 'Section through a finished rear extension with a rooflight and doors to the garden',
+    labels: [
+      { x: 1134, y: -247, dx: -80, dy: 60, text: 'The beam where the wall was' },
+      { x: 1284, y: -306, dx: 40, dy: -60, text: 'Rooflight, close to the old wall' },
+      { x: 1430, y: 100, dx: 34, dy: 26, text: 'New footing' },
+    ],
+  },
+  loft: {
+    ids: [...old.filter((i) => !['loft-old', 'roof'].includes(i)), 'loft-new'], view: [270, -1050, 960, 750], title: 'Section through a loft conversion with a rear dormer',
+    labels: [
+      { x: 725, y: -887, dx: -60, dy: -70, text: 'Ridge steel' },
+      { x: 600, y: -640, dx: 40, dy: -46, text: 'New floor, above the old ceiling' },
+      { x: 1100, y: -800, dx: 40, dy: -20, text: 'Dormer' },
+    ],
+  },
+  steel: {
+    ids: layersAt(3).map((l) => l.id), view: [985, -375, 420, 410], title: 'A steel beam in place, with needles and props still holding the wall above',
+    labels: [
+      { x: 1222, y: -277, dx: 40, dy: -56, text: 'Needle' },
+      { x: 1134, y: -247, dx: 70, dy: 60, text: 'Beam, on its padstone' },
+      { x: 1084, y: -90, dx: 60, dy: 40, text: 'Prop. Leave alone.' },
+    ],
+  },
+  refurb: {
+    ids: [...old, 'refurb-services'], view: [195, -930, 1280, 1040], title: 'Section through a house showing new pipes, cables, radiators and insulation',
+    labels: [
+      { x: 668, y: -487, dx: 60, dy: -30, text: 'New boiler' },
+      { x: 900, y: -610, dx: 40, dy: -60, text: 'Insulation' },
+      { x: 716, y: -130, dx: 60, dy: 30, text: 'New circuits' },
+    ],
+  },
+}[s.drawing];
+const detail = {
+  extension: {
+    ids: layersAt(0).map((l) => l.id), view: [1080, -400, 460, 440], title: 'The original rear wall, with a dashed outline three metres deep where an extension can go',
+    labels: [{ x: 1300, y: -330, dx: 12, dy: -26, text: '3 m, terraced or semi' }, { x: 1450, y: -200, dx: -60, dy: 40, text: 'Eaves under 3 m' }],
+  },
+  loft: {
+    ids: [...old.filter((i) => !['loft-old', 'roof'].includes(i)), 'loft-new', 'loft-limits'], view: [660, -1010, 560, 480], title: 'The old roof slope shown dashed through a new rear dormer',
+    labels: [{ x: 960, y: -737, dx: -50, dy: 60, text: 'Old roof slope' }, { x: 800, y: -915, dx: 30, dy: -40, text: 'No higher than the ridge' }],
+  },
+  steel: {
+    ids: layersAt(6).map((l) => l.id), view: [1060, -350, 190, 170], title: 'The finished beam, boxed in fire-resisting plasterboard',
+    labels: [{ x: 1134, y: -231, dx: 70, dy: 50, text: 'Boxed in for fire' }, { x: 1134, y: -290, dx: -50, dy: -50, text: 'Old wall, carried' }],
+  },
+  refurb: {
+    ids: [...old, 'refurb-services'], view: [580, -560, 300, 290], title: 'Boiler, pipes and cables running through the floor between two storeys',
+    labels: [{ x: 660, y: -520, dx: 60, dy: -30, text: 'Gas Safe engineer' }, { x: 716, y: -436, dx: 60, dy: 20, text: 'Registered electrician' }],
+  },
+}[s.drawing];
+const faq = { '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.description, provider: { '@type': 'GeneralContractor', name: c.tradingName } };
+---
+<Base title={s.title} description={s.description} og={id} schema={faq}>
+  <article class="service">
+    <header class="service__top">
+      <div class="service__say">
+        <h1 set:html={s.name.replace('Knock-throughs', '<span class="nw">Knock-throughs</span>')} />
+        <p class="lede">{s.intro}</p>
+        {!c.servicesConfirmed && <p><Confirm need="OB Solutions offers this" /></p>}
+      </div>
+      <Figure {...art} class:list={['service__art']} />
+    </header>
+
+    <div class="wrap service__body">
+      <section class="scope">
+        <h2>What the job includes</h2>
+        <dl>{s.scope.map((x) => <div><dt>{x.head}</dt><dd>{x.text}</dd></div>)}</dl>
+      </section>
+      <section class="aside-note">
+        <h2>What it often leaves out</h2>
+        <p>{s.excluded}</p>
+      </section>
+
+      <section class="perm">
+        <Figure {...detail} class="perm__art" size={520} />
+        <div><h2>Permissions</h2>
+        <ul>{s.permissions.map((p) => <li>{p}</li>)}</ul>
+        <p class="small">These are the general rules for houses in England. Your street may have its own. <a href="/how-a-job-runs/#permissions">Who decides what, and how long it takes</a></p></div>
+      </section>
+
+      <section class="pair">
+        <div><h2>Time on site</h2><p class="big"><Confirm value={s.weeks} need="typical weeks" /></p><p>What stretches it: {s.stretches.charAt(0).toLowerCase() + s.stretches.slice(1)}</p></div>
+        <div><h2>Living there</h2><p>{s.living}</p></div>
+      </section>
+
+      {related && (
+        <section class="related"><h2>One we finished</h2><p><a href={`/projects/${related.id}/`}>{related.data.title}</a>. {related.data.property}. {related.data.brief}</p></section>
+      )}
+
+      <section class="qa">
+        <h2>Questions people ask on the first visit</h2>
+        <dl>{s.questions.map((x) => <div><dt>{x.q}</dt><dd>{x.a}</dd></div>)}</dl>
+      </section>
+
+      <section class="onward">
+        <p><a class="btn" href={`/contact/?work=${id}`}>Arrange a site visit</a> <Phone /></p>
+        <p>Next in the house: <a href={`/services/${next.id}/`}>{next.data.name}</a></p>
+      </section>
+    </div>
+  </article>
+</Base>

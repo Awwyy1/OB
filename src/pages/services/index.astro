@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Levels from '../../components/Levels.astro';
+import Confirm from '../../components/Confirm.astro';
+import { company as c } from '../../data/company';
+const cmp = [
+  ['extensions', 'Up to 3 m, often not. Beyond that, usually yes', 'Almost always', 'Usually, without a kitchen'],
+  ['loft-conversions', 'Not for a rear dormer within the limits. Yes in a conservation area', 'Usually both sides', 'Usually'],
+  ['knock-throughs', 'Rarely', 'If the beam sits in a shared wall', 'Yes, with two rooms shut'],
+  ['refurbishment', 'Rarely, unless listed', 'Only for work on a shared wall', 'Better not to'],
+];
+const byId = new Map((await getCollection('services')).map((s) => [s.id, s.data]));
+---
+<Base title="Building services" description="Loft conversions, knock-throughs, refurbishment and extensions on London houses, compared by planning permission, party wall notices and whether you can stay at home." og="services">
+  <div class="wrap page">
+    <h1>Which part of the house needs work</h1>
+    {!c.servicesConfirmed && <p><Confirm need="these are the right four services" /></p>}
+    <Levels />
+    <section class="band--tight">
+      <h2>The same four, side by side</h2>
+      <table class="ledger ledger--four">
+        <thead><tr><th scope="col">Work</th><th scope="col">Planning application</th><th scope="col">Party wall notice</th><th scope="col">Can you live there</th></tr></thead>
+        <tbody>{cmp.map(([id, a, b, d]) => <tr><th scope="row"><a href={`/services/${id}/`}>{byId.get(id)!.short}</a></th><td data-l="Planning application">{a}</td><td data-l="Party wall notice">{b}</td><td data-l="Can you live there">{d}</td></tr>)}</tbody>
+      </table>
+      <p class="small">For houses. Flats have no permitted development rights of this kind and need the freeholder’s consent. Rules vary with the property and the borough, so check yours with the council before you spend money on drawings.</p>
+    </section>
+  </div>
+</Base>

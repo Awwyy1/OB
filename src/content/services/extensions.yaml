@@ -1,0 +1,31 @@
+order: 4
+name: Rear and side return extensions
+short: Extensions
+level: '±0.00'
+place: Ground floor and garden
+line: A bigger kitchen, usually, built where the lean-to or the side passage is now.
+title: Rear and side return extensions in London
+description: What a rear or side return extension involves on a London terrace, what moves the price, which permissions apply, and whether you can live there while it is built.
+intro: Most London terraces have a narrow kitchen at the back and a strip of side passage doing nothing. An extension uses one or both. The building work is well understood. The trouble usually comes from the ground, the drains and the neighbours, so those get looked at first.
+drawing: extension
+scope:
+  - [Foundations and drains, Trench, concrete, slab, and moving or protecting any drain in the way.]
+  - [Walls, Insulated cavity walls. Brick outside to match the house or to contrast with it on purpose.]
+  - [Structural opening, Steel beam and padstones where the old rear or side wall comes out.]
+  - [Roof and glazing, Flat or pitched roof, rooflights, doors to the garden.]
+  - [Services and finishes, Heating, electrics, plumbing, plaster, floor, decoration.]
+excluded: Kitchen units, worktops and appliances are commonly priced apart. So are planning fees, party wall surveyors and landscaping. Get each one confirmed as in or out.
+permissions:
+  - A single-storey rear extension on a terraced house can be permitted development up to 3 m beyond the original rear wall. Between 3 m and 6 m, the council consults your neighbours first, and that route is closed in conservation areas.
+  - Filling the side return counts as a side extension. It must be one storey, no more than 4 m high and no wider than half the original house. Within 2 m of the boundary, the eaves have to stay under 3 m. In a conservation area it needs a planning application.
+  - An extension that wraps round both sides of the back addition often breaks the permitted development limits and needs an application.
+  - Expect a party wall notice to at least one neighbour, and building regulations approval in every case.
+stretches: Deep foundations, a moved drain, and glass that was ordered late.
+living: Usually possible. You lose the kitchen from the first week to the last fortnight, and the back of the house is behind a temporary wall. Families with small children often move out for the steel.
+questions:
+  - q: Will the middle of the house go dark?
+    a: It can. Pushing the back wall 3 m further away takes daylight from the old rear room. A rooflight close to the original wall puts most of it back, so decide its position on the drawing and not on site.
+  - q: Should the new floor be level with the old one?
+    a: Most people want it level, inside and out. Old lean-to floors are often a step down, so the slab has to be set from the height of the finished house floor. Check it on the section drawing.
+  - q: Can the neighbour stop it?
+    a: The Party Wall Act lets them influence how the work is done next to them. It does not let them refuse the extension. Planning objections are separate and go to the council.

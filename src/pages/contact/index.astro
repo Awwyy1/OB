@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import Confirm from '../../components/Confirm.astro';
+import Phone from '../../components/Phone.astro';
+import { company as c } from '../../data/company';
+const work = [['extensions', 'Extension'], ['loft-conversions', 'Loft conversion'], ['knock-throughs', 'Knock-through or structural steel'], ['refurbishment', 'Refurbishment'], ['other', 'Something else, or not sure']];
+---
+<Base title="Contact and site visits" description="Ring OB Solutions or send the postcode, what you want changed and any photos or drawings to arrange a site visit in London." og="contact">
+  <div class="wrap page contact">
+    <div class="contact__say">
+      <h1>Arrange a site visit</h1>
+      <p class="contact__phone"><Phone /></p>
+      <p>{c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : <Confirm need="email" />}</p>
+      {c.whatsapp && <p>WhatsApp {c.whatsapp}</p>}
+      <p>Ringing is quicker if the job is hard to describe. Use the form if you have photos or drawings to send, or if it is eleven at night.</p>
+      <p>Architects: attach the drawings and the schedule, and say when you need the price back.</p>
+      <p>Covering <Confirm value={c.area} need="boroughs covered" />.{c.minimumJob && ` ${c.minimumJob}`}</p>
+    </div>
+
+    <form class="form" action="/api/enquiry" method="post" enctype="multipart/form-data" novalidate data-phone={c.phone ?? ''}>
+      <div class="form__summary" role="alert" tabindex="-1" hidden></div>
+      <p class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required maxlength="100" /></p>
+      <p class="field"><label for="reply">Phone or email</label><span class="hint" id="reply-h">Whichever you would rather be answered on.</span><input id="reply" name="reply" required maxlength="200" aria-describedby="reply-h" /></p>
+      <p class="field field--short"><label for="postcode">Postcode of the job</label><input id="postcode" name="postcode" autocomplete="postal-code" required maxlength="10" autocapitalize="characters" spellcheck="false" /></p>
+      <p class="field"><label for="work">Type of work</label><select id="work" name="work" required><option value="">Choose one</option>{work.map(([v, t]) => <option value={v}>{t}</option>)}</select></p>
+      <p class="field"><label for="message">What you want changed</label><textarea id="message" name="message" rows="6" required maxlength="4000"></textarea></p>
+      <p class="field"><label for="files">Photos or drawings (optional)</label><span class="hint" id="files-h">Up to 5 files, 20 MB altogether. JPG, PNG, WebP, HEIC or PDF.</span><input id="files" name="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.pdf" aria-describedby="files-h" /></p>
+      <p class="trap" aria-hidden="true"><label for="fax_number">Leave this empty</label><input id="fax_number" name="fax_number" tabindex="-1" autocomplete="off" /></p>
+      <p class="form__end"><button class="btn" type="submit">Send enquiry</button></p>
+      <p class="small">Your details are used to answer you and for nothing else. <a href="/privacy/">Privacy notice</a></p>
+      <div class="form__done" role="status" tabindex="-1" hidden><h2>Sent</h2><p>Your enquiry has gone through. Keep any other photos handy for when we reply.</p></div>
+    </form>
+  </div>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.form')!;
+  const box = form.querySelector<HTMLElement>('.form__summary')!;
+  const done = form.querySelector<HTMLElement>('.form__done')!;
+  const button = form.querySelector<HTMLButtonElement>('button')!;
+  const pick = new URLSearchParams(location.search).get('work');
+  const select = form.elements.namedItem('work') as HTMLSelectElement;
+  if (pick && [...select.options].some((o) => o.value === pick)) select.value = pick;
+
+  type Errors = Record<string, string>;
+  const check = (): Errors => {
+    const e: Errors = {};
+    const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    if (!v('name')) e.name = 'Enter your name.';
+    const r = v('reply');
+    if (!r) e.reply = 'Enter a phone number or an email address.';
+    else if (!(/^\S+@\S+\.\S+$/.test(r) || /^\+?\d{10,14}$/.test(r.replace(/[\s().-]/g, '')))) e.reply = 'Check the phone number or email address. It looks incomplete.';
+    if (!v('postcode')) e.postcode = 'Enter the postcode of the job.';
+    else if (!/^[A-Z]{1,2}\d[A-Z\d]?(\d[A-Z]{2})?$/i.test(v('postcode').replace(/\s/g, ''))) e.postcode = 'Enter a UK postcode, such as E8 1AA. The first half is enough.';
+    if (!v('work')) e.work = 'Choose a type of work.';
+    if (!v('message')) e.message = 'Say what you want changed. A sentence will do.';
+    const files = [...((form.elements.namedItem('files') as HTMLInputElement).files ?? [])];
+    if (files.length > 5) e.files = 'Choose 5 files or fewer.';
+    else if (files.reduce((n, f) => n + f.size, 0) > 20 * 1024 * 1024) e.files = 'Those files come to more than 20 MB. Send fewer, or smaller ones.';
+    return e;
+  };
+  const show = (errors: Errors, message?: string) => {
+    form.querySelectorAll('.err').forEach((n) => n.remove());
+    form.querySelectorAll('[aria-invalid]').forEach((n) => { n.removeAttribute('aria-invalid'); const h = n.id + '-h'; if (document.getElementById(h)) n.setAttribute('aria-describedby', h); else n.removeAttribute('aria-describedby'); });
+    box.replaceChildren();
+    const names = Object.keys(errors);
+    box.hidden = !names.length && !message;
+    if (box.hidden) return;
+    const h = document.createElement('p');
+    h.className = 'form__head';
+    h.textContent = message ?? (names.length === 1 ? 'One thing to fix before this can be sent:' : `${names.length} things to fix before this can be sent:`);
+    box.append(h);
+    if (names.length) {
+      const ul = document.createElement('ul');
+      for (const n of names) {
+        const input = document.getElementById(n)!;
+        const a = Object.assign(document.createElement('a'), { href: '#' + n, textContent: errors[n] });
+        a.onclick = (e) => { e.preventDefault(); input.focus(); };
+        const li = document.createElement('li'); li.append(a); ul.append(li);
+        const p = Object.assign(document.createElement('span'), { className: 'err', id: n + '-e', textContent: errors[n] });
+        input.before(p);
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', [document.getElementById(n + '-h') ? n + '-h' : '', n + '-e'].join(' ').trim());
+      }
+      box.append(ul);
+    }
+    box.focus();
+  };
+  const other = form.dataset.phone ? ` Please ring ${form.dataset.phone} instead.` : ' Please try again in a few minutes.';
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const errors = check();
+    show(errors);
+    if (Object.keys(errors).length) return;
+    button.disabled = true; button.textContent = 'Sending';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+      const data = await res.json().catch(() => null) as { ok?: boolean; errors?: Errors; message?: string } | null;
+      if (res.ok && data?.ok) {
+        for (const el of [...form.children]) (el as HTMLElement).hidden = el !== done;
+        done.focus();
+        return;
+      }
+      show(data?.errors ?? {}, data?.message ?? (data?.errors ? undefined : 'Your enquiry was not sent. Nothing you typed has been lost.' + other));
+    } catch {
+      show({}, 'Your enquiry was not sent because the connection failed. Nothing you typed has been lost.' + other);
+    }
+    button.disabled = false; button.textContent = 'Send enquiry';
+  });
+</script>

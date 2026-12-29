@@ -1,0 +1,30 @@
+order: 3
+name: Whole-house refurbishment
+short: Refurbishment
+level: '0 to +6'
+place: Every floor
+line: New wiring, plumbing, heating, plaster and floors, done in an order that means doing each of them once.
+title: Whole-house refurbishment in London
+description: The order a full refurbishment runs in, what tends to be found behind the plaster of an old London house, what to decide early, and when reduced-rate VAT may apply.
+intro: The order matters more than anything in a refurbishment. Roof and damp first, then structure, then pipes and cables, then plaster, then everything you can see. Jobs go wrong when the kitchen is chosen in week two and the damp is found in week ten.
+drawing: refurb
+scope:
+  - [Opening up, Floors and plaster lifted in a few places to see what is there before the price is fixed.]
+  - [Roof and damp, Leaks, rotten joist ends and blocked air bricks dealt with while they are easy to reach.]
+  - [Services, Full rewire, new pipework, heating, and more sockets than you think you need.]
+  - [Insulation and plaster, Lofts, floors and some walls. Old solid walls need a material that lets moisture out.]
+  - [Joinery and finishes, Sash windows, doors, skirting, floors, kitchen, bathrooms, paint.]
+excluded: Furniture storage, temporary accommodation, and anything found behind a wall nobody has opened yet. Ask how that last one gets priced.
+permissions:
+  - Internal work rarely needs planning permission unless the building is listed.
+  - Rewiring, new bathrooms, new heating, windows and roof coverings all come under building regulations. A registered electrician, window fitter or Gas Safe engineer can certify their own work.
+  - Houses built or refurbished before 2000 can contain asbestos. Have it surveyed before anything is stripped out.
+stretches: Rot, late decisions about tiles, and moving back in before it is finished.
+living: Move out if you can. Working round a family means doing each floor in turn, protecting the finished rooms and stopping when someone needs the bathroom. It is slower and the price shows it.
+questions:
+  - q: Is VAT ever less than 20%?
+    a: Sometimes. Renovating a home that has stood empty, or converting a building into homes, can qualify for 5% if the conditions are met. Read VAT Notice 708 and settle it before the quote is written.
+  - q: I am a landlord. Can it be done between tenancies?
+    a: A rewire and redecoration, perhaps. A full refurbishment needs a void period agreed from a proper programme. Order long-lead items before the tenants leave.
+  - q: What should I decide first?
+    a: Where the bathrooms and the kitchen go. Drains, water, ventilation and most of the wiring follow from that. Paint colours can wait for months.

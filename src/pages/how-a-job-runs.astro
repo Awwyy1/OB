@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Confirm from '../components/Confirm.astro';
+import Programme from '../components/Programme.astro';
+import { company as c } from '../data/company';
+import { permissions } from '../data/guide';
+---
+<Base title="How a job runs, from first call to handover" description="What happens between ringing a builder and getting the completion certificate: site visit, drawings, permissions, price, payments, changes and snagging." og="how">
+  <div class="wrap page run">
+    <h1>How a job runs</h1>
+    <p class="lede">Most of the time goes before anyone arrives with a skip. If you need planning permission and a party wall award, allow several months between the first call and the first day on site.</p>
+
+    <Programme />
+
+    <ol class="run__list">
+      <li>
+        <h2>First call</h2>
+        <p>Have the postcode, the age of the house and a rough idea of what you want changed. If your budget is firm, say what it is. It saves everyone a visit when the two do not meet.</p>
+        <div class="folder"><h3>In your folder</h3><ul><li>Nothing yet</li></ul></div>
+      </li>
+      <li>
+        <h2>Site visit</h2>
+        <p>Someone looks at how materials get in, where the drains run, which walls carry load, how the floor levels compare and what the neighbours have already built. Ask them to point out the thing that worries them most. There is always one.</p>
+        <div class="folder"><h3>In your folder</h3><ul><li>Your own notes and photos</li></ul></div>
+      </li>
+      <li>
+        <h2>Drawings and engineer</h2>
+        <p>An architect or architectural technician draws it. A structural engineer sizes the beams and the foundations. A price given before this stage is an opinion.</p>
+        <div class="folder"><h3>In your folder</h3><ul><li>Drawings</li><li>Structural calculations</li></ul></div>
+      </li>
+      <li id="permissions" class="run__wide">
+        <h2>Permissions</h2>
+        <p>Up to six different people may need to agree. They do not talk to each other, so somebody has to keep the list.</p>
+        <div class="folder"><h3>In your folder</h3><ul><li>Decision notice</li><li>Neighbours’ written consent or the party wall award</li><li>Build over agreement</li></ul></div>
+        <table class="ledger ledger--perm">
+          <thead><tr><th scope="col">Permission</th><th scope="col">What it covers</th><th scope="col">Who decides</th><th scope="col">Time</th></tr></thead>
+          <tbody>{permissions.map((p) => <tr><th scope="row">{p.name}</th><td data-l="What it covers">{p.covers} <span class="dim">{p.note}</span></td><td data-l="Who decides">{p.who}</td><td data-l="Time">{p.time}</td></tr>)}</tbody>
+        </table>
+        <p class="small">General rules for England, checked in December 2026. They vary with the property and the borough. If you are relying on permitted development, a lawful development certificate from the council puts it in writing, and a buyer will want to see one.</p>
+      </li>
+      <li>
+        <h2>Price and contract</h2>
+        <p>Get a written quote with the work broken into lines, a list of what is left out, and the provisional sums marked. Then sign a contract that says who does what, by when, and how changes are priced. If two quotes are far apart, compare the exclusions before the totals.</p>
+        <div class="folder"><h3>In your folder</h3><ul><li>Itemised quote</li><li>Signed contract</li></ul></div>
+      </li>
+      <li>
+        <h2>On site</h2>
+        <p>One named person should be answerable for the site each day. Under the CDM Regulations 2015 a householder’s health and safety duties pass to the contractor, or to the principal contractor when there is more than one. You do not need to manage that yourself. You do need to know who it is.</p>
+        <div class="folder"><h3>In your folder</h3><ul><li>A written price for each change</li></ul></div>
+      </li>
+      <li>
+        <h2>Snagging and handover</h2>
+        <p>Walk round in daylight and write everything down, however small. When the list is done, collect the last of the paper and keep the folder. Your buyer’s solicitor will ask for most of it.</p>
+        <div class="folder"><h3>In your folder</h3><ul><li>Building control completion certificate</li><li>Electrical and gas certificates</li><li>Guarantees</li><li>Manuals for anything with a plug</li></ul></div>
+      </li>
+    </ol>
+
+    <section class="terms">
+      <h2>Our terms</h2>
+      <p>These go in the contract as well. If the contract ever says something different, ring before you sign it.</p>
+      <dl>
+        <div><dt>Deposit</dt><dd><Confirm value={c.deposit} need="deposit" /></dd></div>
+        <div><dt>Stage payments</dt><dd><Confirm value={c.stagePayments} need="payment stages" /></dd></div>
+        <div><dt>Changes to the job</dt><dd><Confirm value={c.variations} need="how changes are priced and agreed" /></dd></div>
+        <div><dt>Final payment</dt><dd><Confirm value={c.finalPayment} need="what is held back until snagging is done" /></dd></div>
+        <div><dt>Who runs your site</dt><dd><Confirm value={c.siteLead} need="name and role" /></dd></div>
+        <div><dt>Working hours</dt><dd><Confirm value={c.workingHours} need="site hours" /></dd></div>
+        <div><dt>Guarantee</dt><dd><Confirm value={c.guarantee} need="workmanship guarantee" /></dd></div>
+      </dl>
+    </section>
+  </div>
+</Base>

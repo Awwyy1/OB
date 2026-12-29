@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import Phone from '../components/Phone.astro';
+import { layersAt } from '../lib/house';
+const ids = layersAt(2).map((l) => l.id).filter((i) => !['slab', 'hardcore', 'dpc-wall', 'footing'].includes(i));
+---
+<Base title="Page not found" description="That page does not exist." noindex>
+  <div class="wrap page lost">
+    <div>
+      <h1>Nothing here but a hole</h1>
+      <p class="lede">The page you asked for has moved or was never built. The address may have a typo in it.</p>
+      <ul><li><a href="/services/">Services</a></li><li><a href="/how-a-job-runs/">How a job runs</a></li><li><a href="/contact/">Contact</a></li></ul>
+      <p><Phone /></p>
+    </div>
+    <Figure ids={ids} view={[1130, -170, 640, 400]} title="An empty foundation trench beside a heap of soil" />
+  </div>
+</Base>

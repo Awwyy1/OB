@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Confirm from '../components/Confirm.astro';
+import Ticks from '../components/Ticks.astro';
+import { company as c } from '../data/company';
+---
+<Base title="About OB Solutions, and how to check us" description="Company number, insurance and trade body details for OB Solutions, with the public register to check each one against. The same checks work on any builder." og="about">
+  <div class="wrap page about">
+    <h1>Check us before you let us near your house</h1>
+    <p class="lede">OB Solutions is a construction company based in London. Anyone can write that on a website. Here is what to look up, where, and what you should find. Use the same list on every builder you talk to: there is a box for us and two for the others.</p>
+    <p class="about__print"><button class="btn btn--line" type="button" hidden>Print the checklist</button></p>
+
+    {c.people.length > 0 && (
+      <section class="people"><h2>Who you will deal with</h2><ul>{c.people.map((p) => <li>{p.photo && <img src={p.photo} alt={p.name} width="480" height="600" loading="lazy" />}<h3>{p.name}</h3><p>{p.role}</p><p>{p.bio}</p></li>)}</ul></section>
+    )}
+
+    <ol class="checks">
+      <li>
+        <h2>The company exists</h2>
+        <p>Search the name on <a href="https://find-and-update.company-information.service.gov.uk/">Companies House</a>. It is free. Look at how long it has been running, whether the accounts are up to date, and what else the directors have run.</p>
+        <p class="ours"><span>You should find</span> <Confirm value={c.registeredName} need="registered name" />, <Confirm value={c.companyNumber} need="company number" /></p>
+        <Ticks what="the company exists" />
+      </li>
+      <li>
+        <h2>It is insured</h2>
+        <p>Ask for the public liability certificate and read three things: the company name, the expiry date and the amount. If a firm has employees, the law requires employers’ liability cover of at least £5 million as well.</p>
+        <p class="ours"><span>Ours</span> <Confirm value={c.publicLiability} need="public liability insurer, cover, expiry" />; <Confirm value={c.employersLiability} need="employers' liability" /></p>
+        <Ticks what="it is insured" />
+      </li>
+      <li>
+        <h2>The badges are real</h2>
+        <p>A logo on a van proves that somebody owns a printer. Search the register itself: <a href="https://www.trustmark.org.uk/">TrustMark</a>, the <a href="https://www.fmb.org.uk/">Federation of Master Builders</a>, the <a href="https://www.gassaferegister.co.uk/">Gas Safe Register</a> for anyone touching a boiler, and the <a href="https://www.electricalcompetentperson.co.uk/">Electrical Competent Person register</a> for electricians.</p>
+        {c.tradeBodies.length > 0 && <p class="ours"><span>Ours</span> {c.tradeBodies.map((t, i) => <>{i > 0 && ', '}<a href={t.url}>{t.name}, number {t.number}</a></>)}</p>}
+        <Ticks what="the badges are real" />
+      </li>
+      <li>
+        <h2>Somebody will vouch for the work</h2>
+        <p>Ask for two clients from the past two years and ring them. Two questions tell you most of it. Did the price change, and why? What happened when something went wrong?</p>
+        <Ticks what="somebody will vouch for the work" />
+      </li>
+      <li>
+        <h2>It is written down</h2>
+        <p>Scope, price, payments, dates, changes. If a builder prefers a handshake, shake hands and keep looking. <a href="/how-a-job-runs/">Our terms are here.</a></p>
+        <Ticks what="it is written down" />
+      </li>
+    </ol>
+  </div>
+</Base>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('.about__print button')!;
+  b.hidden = false;
+  b.onclick = () => print();
+</script>

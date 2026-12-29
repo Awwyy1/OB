@@ -1,0 +1,211 @@
+---
+/**
+ * The house that gets built as you scroll.
+ * With motion allowed, one large drawing stays in view and the text moves past it.
+ * With reduced motion or no JavaScript, every stage has its own still drawing instead.
+ */
+import { stages, weeksLabel, totalWeeks } from '../data/stages';
+import { company } from '../data/company';
+import { layers, layersAt, views, labels, type Move } from '../lib/house';
+import { houseDefs } from '../lib/house.css';
+import Confirm from './Confirm.astro';
+
+const code = (m?: Move) => (m ? [m.t[0], m.t[1], m.dx ?? 0, m.dy ?? 0, m.fx ?? ''].join(',') : undefined);
+const master =
+  houseDefs +
+  '<g class="cam">' +
+  layers.map((l) => {
+    const i = code(l.in), o = code(l.out);
+    return `<g${i ? ` data-in="${i}"` : ''}${o ? ` data-out="${o}"` : ''}><g id="h-${l.id}" class="hz">${l.svg}</g></g>`;
+  }).join('') +
+  labels.map((l) => {
+    const side = (dx: number) => (dx < 0 ? 'end' : dx === 0 ? 'middle' : 'start');
+    return `<g class="tag" data-tag="${[l.x, l.y, l.t[0], l.t[1], l.dx, l.dy, l.mdx ?? l.dx, l.mdy ?? l.dy, l.mobile === false ? 0 : 1].join(',')}"><path class="lead" d="M0 0L${l.dx} ${l.dy}"/><circle class="leaddot" r="2.6"/><text x="${l.dx + (l.dx < 0 ? -5 : l.dx ? 5 : 0)}" y="${l.dy + (l.dx ? 4 : 0)}" text-anchor="${side(l.dx)}">${l.text}</text></g>`;
+  }).join('') +
+  '</g>';
+const still = (stage: number) => layersAt(stage).map((l) => `<use href="#h-${l.id}"/>`).join('');
+const stillLabels = (stage: number, k: number) =>
+  labels.filter((l) => l.t[0] <= stage && l.t[1] >= stage).map((l) =>
+    `<g class="tag" data-at="${l.x},${l.y},${l.dx},${l.dy}" transform="translate(${l.x} ${l.y}) scale(${(1 / k).toFixed(3)})"><path class="lead" d="M0 0L${l.dx} ${l.dy}"/><circle class="leaddot" r="2.6"/><text x="${l.dx + (l.dx < 0 ? -5 : l.dx ? 5 : 0)}" y="${l.dy + (l.dx ? 4 : 0)}" text-anchor="${l.dx < 0 ? 'end' : l.dx === 0 ? 'middle' : 'start'}">${l.text}</text></g>`).join('');
+const camera = JSON.stringify(views);
+---
+<section class="build" aria-label="How a rear extension is built, stage by stage">
+  <div class="build__hero"><slot /></div>
+
+  <div class="build__stage">
+    <svg class="house build__svg" data-camera={camera} role="img" aria-label="Section drawing of a Victorian terraced house. It changes to match the stage being described." set:html={master} />
+    <p class="build__note">Illustration, not a real project. Weeks are a guide{company.stageWeeksConfirmed ? '.' : <> <Confirm need="weeks" /></>}</p>
+  </div>
+
+  <nav class="weeks" aria-label="Stages of the build" style={`--total:${totalWeeks}`}>
+    {stages.map((s) => (
+      <a href={`#${s.id}`} style={`flex-grow:${s.weeks ? s.weeks[1] - s.weeks[0] + 1 : 1.2}`}>
+        <span class="weeks__bar"><i></i></span>
+        <span class="weeks__name">{s.short}</span>
+        <span class="weeks__no">{s.weeks ? (s.weeks[0] === s.weeks[1] ? `Wk ${s.weeks[0]}` : `Wk ${s.weeks[0]}–${s.weeks[1]}`) : 'Before'}</span>
+      </a>
+    ))}
+  </nav>
+
+  <figure class="build__still build__still--first still">
+    <svg class="house" viewBox={views[0].wide.join(' ')} role="img" aria-label="Section through a two-storey Victorian terrace with a lean-to kitchen at the back" set:html={still(-1)} />
+    <figcaption>Illustration, not a completed project. Weeks are a guide.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    {stages.map((s, i) => {
+      const v = views[i + 1].wide;
+      return (
+        <li class="step" id={s.id}>
+          <article class="step__card">
+            <h2>{s.title}</h2>
+            <p class="step__weeks">{weeksLabel(s)}</p>
+            {s.body.map((p) => <p>{p}</p>)}
+            <dl>
+              <dt>You decide</dt><dd>{s.decide}</dd>
+              <dt>Living there</dt><dd>{s.living}</dd>
+            </dl>
+          </article>
+          <figure class="build__still still">
+            <svg class="house" viewBox={v.join(' ')} role="img" aria-label={`Drawing of this stage: ${s.title}`} set:html={still(i) + stillLabels(i, 720 / v[2])} />
+            <figcaption class="still__key">The drawing points out: {labels.filter((l) => l.t[0] <= i && l.t[1] >= i).map((l) => l.text).join('; ')}.</figcaption>
+          </figure>
+        </li>
+      );
+    })}
+  </ol>
+</section>
+
+<script is:inline>
+(() => {
+  if (!document.documentElement.classList.contains('live')) return;
+  const root = document.querySelector('.build');
+  const stage = root.querySelector('.build__stage');
+  const svg = root.querySelector('.build__svg');
+  const cam = svg.querySelector('.cam');
+  const steps = [...root.querySelectorAll('.step')];
+  const cards = steps.map((s) => s.firstElementChild);
+  const links = [...root.querySelectorAll('.weeks a')];
+  const fills = links.map((a) => a.querySelector('i'));
+  const views = JSON.parse(svg.dataset.camera);
+  const move = (v) => { if (!v) return null; const a = v.split(','); return { a: +a[0], b: +a[1], x: +a[2], y: +a[3], fx: a[4] }; };
+  const parts = [...svg.querySelectorAll('[data-in],[data-out]')].map((el) => ({ el, in: move(el.dataset.in), out: move(el.dataset.out), key: '' }));
+  const tags = [...svg.querySelectorAll('.tag')].map((el) => {
+    const [x, y, a, b, dx, dy, mx, my, m] = el.dataset.tag.split(',').map(Number);
+    return { el, x, y, a, b, dx, dy, mx, my, m, line: el.children[0], text: el.children[2] };
+  });
+  const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const ease = (t) => Math.round(t * t * (3 - 2 * t) * 1000) / 1000;
+  const glide = (t) => t * t * (3 - 2 * t);
+  let W, H, narrow, anchors, target = -1, now = null, raf = 0, active = -2;
+
+  // Layers: where is each one between arriving and leaving?
+  const place = (p) => {
+    for (const part of parts) {
+      const i = part.in ? ease(clamp((p - part.in.a) / (part.in.b - part.in.a))) : 1;
+      const o = part.out ? ease(clamp((p - part.out.a) / (part.out.b - part.out.a))) : 0;
+      const key = i + '/' + o;
+      if (key === part.key) continue;
+      part.key = key;
+      const st = part.el.style;
+      if (i === 0 || o === 1) { st.display = 'none'; continue; }
+      st.display = '';
+      const m = o > 0 ? part.out : part.in;
+      const off = o > 0 ? o : 1 - i;
+      if (m && m.fx === 'growUp') { st.clipPath = off ? `inset(${off * 100}% -2px -2px -2px)` : ''; continue; }
+      if (m && m.fx === 'growDown') { st.clipPath = off ? `inset(-2px -2px ${off * 100}% -2px)` : ''; continue; }
+      if (m && m.fx === 'draw') { st.setProperty('--dash', 100 * off); continue; }
+      const far = m && Math.abs(m.x) > 400;
+      st.opacity = far ? 1 : clamp((1 - off) * 1.8);
+      st.transform = m && off ? `translate(${m.x * off}px,${m.y * off}px)` : '';
+    }
+  };
+
+  const rect = (v) => {
+    // Fit the wanted part of the drawing into the space the text leaves free.
+    const [x, y, w, h] = narrow ? v.narrow : v.wide;
+    const L = narrow ? 0 : W * 0.4, R = W - (narrow ? 0 : 24), T = narrow ? 6 : 20, B = H - (narrow ? 26 : 104);
+    const k = Math.min((R - L) / w, (B - T) / h);
+    return { k, x: x + w / 2 - ((L + R) / 2) / k, y: y + h / 2 - ((T + B) / 2) / k };
+  };
+  let cams = [];
+  const shoot = (p) => {
+    const i = Math.max(0, Math.min(views.length - 2, Math.floor(p + 1)));
+    const t = glide(clamp((p + 1 - i) / 0.62));
+    const a = cams[i], b = cams[i + 1];
+    const k = a.k * Math.pow(b.k / a.k, t);
+    // Keep the zoom travelling in a straight line on screen
+    const u = Math.abs(b.k - a.k) < 1e-4 ? t : (1 / k - 1 / a.k) / (1 / b.k - 1 / a.k);
+    const x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u;
+    cam.setAttribute('transform', `scale(${k.toFixed(4)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`);
+    for (const g of tags) {
+      const o = g.m || !narrow ? clamp((p - g.a) / 0.1) * clamp((g.b - p) / 0.1) : 0;
+      g.el.style.display = o ? '' : 'none';
+      if (o) { g.el.style.opacity = o; g.el.setAttribute('transform', `translate(${g.x} ${g.y}) scale(${1 / k})`); }
+    }
+  };
+  const mark = (p) => {
+    const n = Math.max(0, Math.round(p - 0.18));
+    fills.forEach((f, i) => { f.style.transform = `scaleX(${clamp(p - i + 1)})`; });
+    if (n === active) return;
+    active = n;
+    links.forEach((a, i) => (i === n ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')));
+  };
+  const draw = (p) => { place(p); shoot(p); mark(p); };
+
+  // Scroll position to stage. Each stage settles before its text is centred, then holds.
+  const progress = () => {
+    const y = scrollY;
+    let i = 0;
+    while (i < anchors.length && y >= anchors[i]) i++;
+    if (i === anchors.length) return i - 1;
+    const from = i ? anchors[i - 1] : 0, gap = anchors[i] - from;
+    const span = gap * (i ? 0.66 : 1);
+    return i - 1 + clamp((y - (anchors[i] - span)) / span);
+  };
+  const tick = () => {
+    raf = 0;
+    const d = target - now;
+    now = Math.abs(d) < 0.002 ? target : now + d * 0.22;
+    draw(now);
+    if (now !== target) raf = requestAnimationFrame(tick);
+  };
+  const onScroll = () => { target = progress(); if (!raf && target !== now) raf = requestAnimationFrame(tick); };
+  const measure = () => {
+    W = stage.clientWidth; H = stage.clientHeight; narrow = innerWidth < 960;
+    cams = views.map(rect);
+    const top = stage.offsetTop && narrow ? parseFloat(getComputedStyle(stage).top) || 0 : 0;
+    const beside = narrow && cards[0].getBoundingClientRect().left >= stage.getBoundingClientRect().right;
+    anchors = cards.map((c) => {
+      const r = c.getBoundingClientRect(), y = r.top + scrollY;
+      if (beside) return y - top - H * 0.4;
+      return narrow ? y - top - H - 55 : y + r.height / 2 - (innerHeight + 64) / 2;
+    });
+    for (const g of tags) {
+      const dx = narrow ? g.mx : g.dx, dy = narrow ? g.my : g.dy;
+      g.line.setAttribute('d', `M0 0L${dx} ${dy}`);
+      g.text.setAttribute('x', dx + (dx < 0 ? -5 : dx ? 5 : 0)); g.text.setAttribute('y', dy + (dx ? 4 : 0));
+      g.text.setAttribute('text-anchor', dx < 0 ? 'end' : dx ? 'start' : 'middle');
+    }
+    target = now = progress();
+    draw(now);
+  };
+  measure();
+  addEventListener('scroll', onScroll, { passive: true });
+  let last = innerWidth, lastH = innerHeight;
+  addEventListener('resize', () => {
+    // Phone address bars change the height a little on every scroll. Ignore that.
+    if (innerWidth === last && Math.abs(innerHeight - lastH) < 120 && narrow) return;
+    last = innerWidth; lastH = innerHeight; measure();
+  });
+  addEventListener('load', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  links.forEach((a, i) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    scrollTo({ top: anchors[i] + 2, behavior: 'smooth' });
+    history.replaceState(null, '', a.hash);
+    const h = cards[i].querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true });
+  }));
+})();
+</script>
+<script>import '../lib/fit-labels';</script>

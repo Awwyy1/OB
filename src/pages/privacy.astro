@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Confirm from '../components/Confirm.astro';
+import { company as c } from '../data/company';
+---
+<Base title="Privacy notice" description="What OB Solutions does with the details you send, how long they are kept and how to have them deleted." og="contact">
+  <div class="wrap page prose">
+    <h1>Privacy notice</h1>
+    <p class="lede">This site sets no cookies and does not track you. The only personal details it handles are the ones you send in the enquiry form.</p>
+    <h2>Who is responsible</h2>
+    <p><Confirm value={c.registeredName} need="registered name" />, <Confirm value={c.registeredOffice} need="registered office" />. Contact: <Confirm value={c.email} need="email" />.</p>
+    <h2>What is collected, and why</h2>
+    <p>Your name, your phone number or email, the postcode of the job, the type of work, your message, and any photos or drawings you attach. They are used to answer your enquiry, visit the property and prepare a quote. The legal basis is taking steps at your request before a contract. If the enquiry goes no further, it is our legitimate interest in keeping a record of who asked for what.</p>
+    <p>Photos of a house can show more than people mean to share. Check for faces, post and alarm panels before you send them.</p>
+    <h2>Who else handles it</h2>
+    <p>Cloudflare hosts the site and passes the form on. Resend delivers it to us as an email. Both process the data on our behalf and may do so outside the UK under approved safeguards. Your enquiry is not stored on the website, and it is not sold or shared for marketing.</p>
+    <p>Cloudflare also sees your IP address, as any web host does. The form uses it briefly to stop spam.</p>
+    <h2>How long it is kept</h2>
+    <p>Enquiries that do not become jobs: <Confirm value={c.enquiryRetention} need="how long enquiries are kept" />. Records of finished jobs are kept for as long as tax law and any guarantee require.</p>
+    <h2>Your rights</h2>
+    <p>You can ask for a copy of what is held about you, have it corrected or deleted, or object to how it is used. Email the address above. If the answer does not satisfy you, complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>.</p>
+    <p class="small">Last updated 28 December 2026.</p>
+  </div>
+</Base>

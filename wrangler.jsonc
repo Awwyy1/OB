@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ob-solutions",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "force-trailing-slash", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  // Five enquiries a minute from one address
+  "ratelimits": [{ "name": "RATE", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }]
+  // Before launch, set these three with `npx wrangler secret put <NAME>`:
+  // RESEND_API_KEY, ENQUIRY_TO, ENQUIRY_FROM
+}

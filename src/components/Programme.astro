@@ -1,0 +1,22 @@
+---
+/** A builder's bar chart: one column is one week. Solid bars follow official times, hatched ones do not. */
+const rows = [
+  { name: 'Drawings', from: 1, weeks: 6, say: 'Until you stop changing your mind' },
+  { name: 'Planning decision', from: 7, weeks: 8, say: 'Most take 8 weeks', fixed: true },
+  { name: 'Engineer, building regulations', from: 15, weeks: 5, say: 'When they are free' },
+  { name: 'Party wall notice', from: 15, weeks: 9, say: 'At least 2 months', fixed: true },
+  { name: 'Quotes and contract', from: 19, weeks: 5, say: 'Needs the engineer’s sizes' },
+  { name: 'On site', from: 24, weeks: 5, say: 'Start', site: true },
+];
+---
+<figure class="prog">
+  <ol>
+    {rows.map((r) => (
+      <li>
+        <span class="prog__name">{r.name}</span>
+        <span class="prog__lane"><span class:list={['prog__bar', { 'prog__bar--fixed': r.fixed, 'prog__bar--site': r.site }]} style={`grid-column:${r.from} / span ${r.weeks}`}><span>{r.say}</span></span></span>
+      </li>
+    ))}
+  </ol>
+  <figcaption>One way it can fit together when a job needs planning permission and has a shared wall. Solid bars follow the official times and are drawn to scale. Hatched bars depend on people. The party wall notice can run while the engineer works; served late, it holds up everything behind it.</figcaption>
+</figure>
